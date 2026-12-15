@@ -41,7 +41,7 @@ export default async function HomePage() {
             href="/about"
             className="inline-flex rounded-full border border-accent/30 bg-accent/10 px-4 py-2 text-sm font-semibold text-accent shadow-sm hover:border-accent/60 hover:bg-accent/15"
           >
-            Read full story
+            More about me
           </Link>
           <Link
             href="/experience"

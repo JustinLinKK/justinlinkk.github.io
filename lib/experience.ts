@@ -26,15 +26,23 @@ export type EducationEntry = {
 
 export const workExperience: ExperienceEntry[] = [
   {
-    org: "MediumAI",
-    meta: "Jan 2023 - Present",
-    title: "Co-Founder & Software Engineer",
-    impact: "Impact: Shipped multilingual RAG pipelines and production deployment infrastructure.",
+    org: "Joseph Wang Laboratory, UC San Diego",
+    meta: "Jul 2026 - Present · La Jolla, California",
+    title: "Research Assistant – Wearable Biosensors",
     bullets: [
-      "Built production RAG LLM pipelines for multilingual medical transcription and documentation.",
-      "Expanded the pipeline for multimodal inputs with privacy-sensitive preprocessing.",
-      "Led R&D planning and delivery using GitHub and Jira.",
-      "Developed UI and new product features with HeroUI and Tailwind."
+      "Conducting research on wearable physiological and biochemical monitoring under Dr. Joseph Wang, including the NBE ear-worn coin board project.",
+      "Designing embedded sensing hardware and biosignal-processing methods for compact wearable systems.",
+      "Studying microneedle electrode fabrication, including sputter deposition of conductive metal coatings for electrochemical sensing.",
+      "Exploring high-resolution resin 3D printing to fabricate microneedle arrays with micrometer-scale features."
+    ]
+  },
+  {
+    org: "MediumAI",
+    meta: "Jan 2023 - Dec 2025 · Toronto, Ontario, Canada",
+    title: "Co-Founder and Software Engineer",
+    bullets: [
+      "Developed Python/TypeScript backend services for multilingual medical transcription and documentation; improved Mandarin and Cantonese transcription accuracy by 10%.",
+      "Containerized services with Docker and maintained Kubernetes deployments and CI/CD pipelines on Azure AKS, reducing deployment time by 40%."
     ],
     highlights: [
       { label: "The Product of MediumAI", href: "https://medium-ai-scribe.squarespace.com/scribe-family-doctor" },
@@ -47,14 +55,11 @@ export const workExperience: ExperienceEntry[] = [
   },
   {
     org: "Sun Yat-sen University",
-    meta: "May - Aug 2023",
-    title: "Computer Science RA Intern",
-    impact: "Impact: Enabled physics simulation workflows with MLP solvers and 3D data tooling.",
+    meta: "May 2023 - Aug 2023 · Guangzhou, China",
+    title: "Computer Science Research Assistant Intern",
     bullets: [
-      "Developed neural-network models for physics simulation and differential equation solving.",
-      "Researched MLP solvers with NVIDIA Modulus for differential equations.",
-      "Processed and visualized 3D scan datasets using Open3D and ParaView.",
-      "Built dataset conversion tooling for 3D scans and STL files."
+      "Developed Python MLP models with NVIDIA Modulus to simulate physical phenomena and solve differential equations, reducing computation time by 12% with accuracy comparable to a MATLAB baseline.",
+      "Built STL-to-point-cloud conversion and 3D-scan visualization workflows using Open3D and ParaView to support simulation preparation and identify structural features and simulation errors."
     ]
   }
 ];

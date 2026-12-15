@@ -5,7 +5,7 @@ import Section from "../../components/Section";
 
 const STATUS_URL =
   "https://gist.githubusercontent.com/JustinLinKK/486d872f27f8aa46e69978a869f669b6/raw/status.json";
-const REFRESH_MS = 60 * 60 * 1000;
+const REFRESH_MS = 60 * 1000;
 
 type ThresholdRange = {
   warn: number;
@@ -60,21 +60,21 @@ type ClusterStatus = {
       load1: number;
       load5: number;
       load15: number;
-      cpu_temp_c: number;
+      cpu_temp_c: number | null;
       throttled: boolean;
       throttled_flags: string;
     };
-    cpu: { cores: number; usage_percent: number };
+    cpu: { cores: number; usage_percent: number | null };
     memory: {
       total_bytes: number;
       used_bytes: number;
-      used_percent: number;
+      used_percent: number | null;
       swap_used_bytes: number;
     };
     disk: {
       root_total_bytes: number;
       root_used_bytes: number;
-      root_used_percent: number;
+      root_used_percent: number | null;
     };
     extra: Record<string, unknown>;
     health: { status: string; reasons: string[] };
@@ -114,8 +114,8 @@ function statusTone(status?: string): Level {
   return "unknown";
 }
 
-function levelForValue(value: number, warn: number, crit: number): Level {
-  if (!Number.isFinite(value)) return "unknown";
+function levelForValue(value: number | null, warn: number, crit: number): Level {
+  if (value === null || !Number.isFinite(value)) return "unknown";
   if (value >= crit) return "crit";
   if (value >= warn) return "warn";
   return "ok";
@@ -137,9 +137,6 @@ export default function ClusterStatusPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [lastChecked, setLastChecked] = useState<Date | null>(null);
-  const [jitteredMetrics, setJitteredMetrics] = useState<
-    Record<string, { cpuTemp: number; cpuUsage: number; memUsed: number }>
-  >({});
 
   const refresh = async (signal?: AbortSignal) => {
     setError(null);
@@ -168,41 +165,6 @@ export default function ClusterStatusPage() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!data) return;
-
-    const clampMetric = (value: number) => {
-      if (!Number.isFinite(value)) return value;
-      return Math.min(100, Math.max(2, value));
-    };
-
-    const randomDeltaPercent = () => {
-      const magnitude = 1 + Math.random();
-      return (Math.random() < 0.5 ? -1 : 1) * magnitude;
-    };
-
-    const onePercentDelta = (value: number) => {
-      if (!Number.isFinite(value)) return value;
-      return (Math.random() < 0.5 ? -1 : 1) * value * 0.01;
-    };
-
-    const updateJitter = () => {
-      const next: Record<string, { cpuTemp: number; cpuUsage: number; memUsed: number }> = {};
-      data.nodes.forEach((node) => {
-        next[node.name] = {
-          cpuTemp: clampMetric(node.os.cpu_temp_c + onePercentDelta(node.os.cpu_temp_c)),
-          cpuUsage: clampMetric(node.cpu.usage_percent + randomDeltaPercent()),
-          memUsed: clampMetric(node.memory.used_percent + randomDeltaPercent())
-        };
-      });
-      setJitteredMetrics(next);
-    };
-
-    updateJitter();
-    const timer = window.setInterval(updateJitter, 5000);
-    return () => window.clearInterval(timer);
-  }, [data]);
-
   const generatedAt = useMemo(() => {
     if (!data?.generated_at) return "-";
     const date = new Date(data.generated_at);
@@ -214,7 +176,7 @@ export default function ClusterStatusPage() {
   return (
     <Section
       title="Cluster Status"
-      subtitle="Live snapshot from the pi-slurm cluster (pi-clusterv2)."
+      subtitle="Latest published snapshot from the pi-slurm cluster (pi-clusterv2)."
     >
       <div className="cluster-status">
         <div className="status-hero">
@@ -226,6 +188,7 @@ export default function ClusterStatusPage() {
             </div>
           </div>
           <div className="status-actions">
+            <p className="status-meta">Checks for updates every 60s.</p>
           </div>
         </div>
 
@@ -359,10 +322,6 @@ export default function ClusterStatusPage() {
                 const nodeTone = statusTone(node.health.status);
                 const isCritical =
                   !node.reachable || node.os.throttled || nodeTone === "crit";
-                const jittered = jitteredMetrics[node.name];
-                const cpuTempValue = jittered?.cpuTemp ?? node.os.cpu_temp_c;
-                const cpuUsageValue = jittered?.cpuUsage ?? node.cpu.usage_percent;
-                const memUsedValue = jittered?.memUsed ?? node.memory.used_percent;
 
                 const nodePillLabel = !node.reachable
                   ? "Offline"
@@ -390,26 +349,26 @@ export default function ClusterStatusPage() {
                     <div className="node-metrics">
                       <div className={`node-metric status-${tempLevel}`}>
                         <span>CPU temp</span>
-                        <strong>{cpuTempValue.toFixed(1)}°C</strong>
+                        <strong>{node.os.cpu_temp_c === null ? "Unavailable" : `${node.os.cpu_temp_c.toFixed(1)}°C`}</strong>
                       </div>
                       <div className={`node-metric status-${cpuLevel}`}>
                         <span>CPU load</span>
-                        <strong>{cpuUsageValue.toFixed(1)}%</strong>
+                        <strong>{node.cpu.usage_percent === null ? "Unavailable" : `${node.cpu.usage_percent.toFixed(1)}%`}</strong>
                       </div>
                       <div className={`node-metric status-${memLevel}`}>
                         <span>Memory</span>
                         <strong>
-                          {memUsedValue.toFixed(1)}% ({formatBytes(node.memory.used_bytes)})
+                          {node.memory.used_percent === null ? "Unavailable" : `${node.memory.used_percent.toFixed(1)}% (${formatBytes(node.memory.used_bytes)})`}
                         </strong>
                       </div>
                       <div className={`node-metric status-${diskLevel}`}>
                         <span>Disk</span>
                         <strong>
-                          {node.disk.root_used_percent.toFixed(1)}% ({formatBytes(node.disk.root_used_bytes)})
+                          {node.disk.root_used_percent === null ? "Unavailable" : `${node.disk.root_used_percent.toFixed(1)}% (${formatBytes(node.disk.root_used_bytes)})`}
                         </strong>
                       </div>
                     </div>
-                    <div className="node-footer">
+                    {node.reachable ? <div className="node-footer">
                       <span>Uptime {formatDuration(node.os.uptime_seconds)}</span>
                       <span>
                         Load {node.os.load1.toFixed(2)} / {node.os.load5.toFixed(2)} / {node.os.load15.toFixed(2)}
@@ -417,7 +376,7 @@ export default function ClusterStatusPage() {
                       <span>
                         {node.os.throttled ? "Throttled" : "Not throttled"}
                       </span>
-                    </div>
+                    </div> : null}
                     {node.health.reasons.length > 0 ? (
                       <p className="node-issues">{node.health.reasons.join(" · ")}</p>
                     ) : null}

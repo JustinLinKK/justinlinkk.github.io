@@ -10,9 +10,9 @@ type ClusterNode = {
   name: string;
   role: string;
   reachable: boolean;
-  cpu: { usage_percent: number };
-  memory: { used_percent: number };
-  os: { cpu_temp_c: number };
+  cpu: { usage_percent: number | null };
+  memory: { used_percent: number | null };
+  os: { cpu_temp_c: number | null };
 };
 
 type ClusterSnapshot = {
@@ -74,9 +74,11 @@ export default function ClusterStatus() {
     if (!snapshot) return null;
     const nodes = snapshot.nodes ?? [];
     const masterNode = nodes.find((node) => node.role.toLowerCase().includes("master"));
-    const workerNodes = nodes.filter((node) => node.role.toLowerCase().includes("worker"));
-    const average = (values: number[]) =>
-      values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
+    const workerNodes = nodes.filter((node) => node.reachable && node.role.toLowerCase().includes("worker"));
+    const average = (values: Array<number | null>) => {
+      const available = values.filter((value): value is number => value !== null && Number.isFinite(value));
+      return available.length ? available.reduce((sum, value) => sum + value, 0) / available.length : null;
+    };
 
     return {
       masterNode,
@@ -138,7 +140,7 @@ export default function ClusterStatus() {
         <div className="grid gap-3 md:grid-cols-3">
           <div className="flex items-center justify-between rounded-xl border border-ink/10 bg-white/70 px-4 py-3 text-sm text-ink/70">
             <span>Master CPU usage</span>
-            <span className={`h-2.5 w-2.5 rounded-full ${levelDotClass(levelForUsage(masterNode ? masterNode.cpu.usage_percent : null, cpuWarn, cpuCrit))}`} />
+            <span className={`h-2.5 w-2.5 rounded-full ${levelDotClass(levelForUsage(masterNode?.reachable ? masterNode.cpu.usage_percent : null, cpuWarn, cpuCrit))}`} />
           </div>
           <div className="flex items-center justify-between rounded-xl border border-ink/10 bg-white/70 px-4 py-3 text-sm text-ink/70">
             <span>Worker CPU usage</span>
@@ -146,7 +148,7 @@ export default function ClusterStatus() {
           </div>
           <div className="flex items-center justify-between rounded-xl border border-ink/10 bg-white/70 px-4 py-3 text-sm text-ink/70">
             <span>Master memory usage</span>
-            <span className={`h-2.5 w-2.5 rounded-full ${levelDotClass(levelForUsage(masterNode ? masterNode.memory.used_percent : null, memWarn, memCrit))}`} />
+            <span className={`h-2.5 w-2.5 rounded-full ${levelDotClass(levelForUsage(masterNode?.reachable ? masterNode.memory.used_percent : null, memWarn, memCrit))}`} />
           </div>
           <div className="flex items-center justify-between rounded-xl border border-ink/10 bg-white/70 px-4 py-3 text-sm text-ink/70">
             <span>Worker memory usage</span>
@@ -154,7 +156,7 @@ export default function ClusterStatus() {
           </div>
           <div className="flex items-center justify-between rounded-xl border border-ink/10 bg-white/70 px-4 py-3 text-sm text-ink/70">
             <span>Master CPU temp</span>
-            <span className={`h-2.5 w-2.5 rounded-full ${levelDotClass(levelForUsage(masterNode ? masterNode.os.cpu_temp_c : null, tempWarn, tempCrit))}`} />
+            <span className={`h-2.5 w-2.5 rounded-full ${levelDotClass(levelForUsage(masterNode?.reachable ? masterNode.os.cpu_temp_c : null, tempWarn, tempCrit))}`} />
           </div>
           <div className="flex items-center justify-between rounded-xl border border-ink/10 bg-white/70 px-4 py-3 text-sm text-ink/70">
             <span>Worker CPU temp</span>
