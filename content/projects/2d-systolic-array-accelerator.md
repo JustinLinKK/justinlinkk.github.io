@@ -5,7 +5,9 @@ excerpt: "Reconfigurable 2-D systolic array accelerator for DNN matrix multiplic
 collection: projects
 ---
 
-# Project Title: 2-D Systolic Array Accelerator (ECE284)
+# Project Title: 2-D Systolic Array Accelerator
+
+*Course project: ECE 284.*
 
 ## Project Overview
 This project implements and analyzes a 2-D systolic array accelerator for deep neural network inference. It begins with a weight-stationary baseline and evolves into a reconfigurable architecture with SIMD support, output-stationary mode, and alpha-stage optimizations for accuracy, sparsity, and power efficiency.
@@ -48,7 +50,7 @@ This project implements and analyzes a 2-D systolic array accelerator for deep n
 ## Tooling
 - **Hardware Simulation:** Verilog simulation with standard EDA tools.
 - **Software Modeling:** Python, PyTorch, and Jupyter notebooks for training and analysis.
-- **GitHub:** https://github.com/JustinLinKK/ece284-project
+- **GitHub:** [Systolic array source code](https://github.com/JustinLinKK/ece284-project)
 
 ## Outcomes
 - Demonstrated a functional 2-D systolic array with reconfigurable WS/OS dataflows.

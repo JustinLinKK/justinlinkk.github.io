@@ -3,17 +3,17 @@ import type { ContentItem } from "@/lib/content";
 export const FEATURED_PROJECT_LIMIT = 4;
 
 export const featuredHardwareProjectSlugs = [
+  "dual-channel-potentiostat",
   "capstone-sandmaze",
   "2d-systolic-array-accelerator",
-  "aevcar-autonomous-vehicle",
-  "ti-msp432-3d-space-scanner"
+  "aevcar-autonomous-vehicle"
 ] as const;
 
 export const featuredSoftwareProjectSlugs = [
+  "rgb-nir-low-light-fusion",
+  "rgb-ir-camera-calibration",
   "graph-code",
-  "astra-sim-llm-serving",
-  "llm-osint",
-  "image-demosaicing-malvar-he-cutler"
+  "astra-sim-llm-serving"
 ] as const;
 
 export function resolveFeaturedProjects(

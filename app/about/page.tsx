@@ -5,7 +5,7 @@ import { renderMarkdown } from "@/lib/markdown";
 
 export const metadata = {
   title: "About | Justin Lin",
-  description: "The longer story behind Justin Lin's AI, robotics, and hardware systems work."
+  description: "Justin Lin's background in computer engineering, wearable biosensors and embedded systems."
 };
 
 export default async function AboutPage() {
@@ -13,10 +13,7 @@ export default async function AboutPage() {
   const aboutHtml = about ? await renderMarkdown(about.content) : "";
 
   return (
-    <Section
-      title="About"
-      subtitle="The longer story behind my software, AI, robotics, and hardware work."
-    >
+    <Section title="About">
       <div className="content-collection">
         <div
           className="prose-content mx-auto max-w-3xl"
